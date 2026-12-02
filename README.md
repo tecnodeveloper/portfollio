@@ -22,7 +22,11 @@ Design brief, research and the reasoning behind every decision:
 | Diagrams | Hand-authored inline SVG — no image assets |
 | Hosting | Vercel |
 
-**Seven runtime dependencies.** No GSAP, no Three.js, no Framer Motion, no
+All three typefaces are self-hosted through `next/font/google`, so the page
+makes no third-party font request at runtime.
+
+**Six runtime dependencies** — `clsx`, `lucide-react`, `next`, `react`,
+`react-dom`, `tailwind-merge`. No GSAP, no Three.js, no Framer Motion, no
 smooth-scroll library. The four animations on the page are a hero wipe, scroll
 reveals, SVG line-drawing and a progress bar — all CSS, because a library for
 them cost ~50 kB of First Load JS and was measured and removed once already.
