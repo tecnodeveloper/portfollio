@@ -58,6 +58,10 @@ export function Reveal({
 		{
 			ref,
 			"data-reveal": "",
+			// Diagrams hang their line-drawing animation off this, so the
+			// strokes draw when the block scrolls into view rather than
+			// finishing invisibly while the reader is still at the top.
+			"data-shown": shown ? "true" : "false",
 			style: { transitionDelay: delay ? `${delay}s` : undefined },
 			className: cn(
 				"transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none",

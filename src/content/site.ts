@@ -3,8 +3,11 @@ import type { SiteContent } from "./types";
 /**
  * Single source of truth for everything the site says.
  *
- * Rule: every project needs a one-line `pain`. If a project can't be reduced to
- * one sentence of problem, it doesn't go on the site.
+ * Rules, in order of importance:
+ *  1. Nothing here is claimed unless the repository or the CV supports it.
+ *  2. Every project needs a one-line `pain`. No pain line, no case study.
+ *  3. Every case study carries an `unsolved`. A portfolio that admits a limit
+ *     is more believable than one that doesn't.
  */
 export const site: SiteContent = {
 	name: "Zain Ali",
@@ -38,18 +41,17 @@ export const site: SiteContent = {
 
 	hero: {
 		eyebrow: "Available for work",
-		headlineLead: "Zain",
-		headlineAccent: "Ali",
-		tagline: "Backend Engineer who ships AI features",
+		statementLead: "I don't trust a dashboard where the",
+		statementAccent: "model grades its own answers",
+		statementTail: ".",
 		blurb:
-			"I build the server side of things — APIs, data models, auth — and lately that means putting language models behind interfaces people actually use. Currently finishing a CS degree and teaching Python over Zoom.",
+			"I build the server side of things — APIs, data models, auth — and lately that means putting language models behind interfaces people actually use.",
 	},
 
 	about: {
 		paragraphs: [
 			"I build backend systems, and lately that means putting language models behind interfaces people actually use.",
-			"My final-year project is a multi-turn chatbot: a Next.js front end, a Flask service, and Supabase for storage and auth with row-level security. The part I'd defend in a code review is the feedback loop. Every reply asks the user to rate it on correctness, length and quality before the conversation continues. It's mildly annoying on purpose, because it's the only reason the analytics mean anything.",
-			"Before that: ten months at TechInnSolutions maintaining and extending a backend over time, which is a different skill from writing one, then three months at Nexl Tech working inside a codebase I hadn't written. I now lead a four-week Python course for students at iCodeGuru over Zoom — explaining code to people learning it is the fastest way I've found to notice what I only half understand myself.",
+			"Before that: ten months at TechInnSolutions maintaining and extending a backend over time, which is a different skill from writing one, then three months at Nexl Tech working inside a codebase I hadn't written. I now lead a four-week Python course for students at iCodeGuru over Zoom.",
 		],
 		stats: [
 			{ value: "13", label: "Months of professional backend work" },
@@ -59,11 +61,59 @@ export const site: SiteContent = {
 	},
 
 	skillGroups: [
-		{ title: "Languages", items: ["JavaScript", "TypeScript", "Python"] },
-		{ title: "Frontend", items: ["Next.js", "React", "Tailwind CSS"] },
-		{ title: "Backend", items: ["Node.js", "Express", "Flask", "REST APIs"] },
-		{ title: "Data", items: ["Supabase", "PostgreSQL", "SQLite"] },
-		{ title: "Tools", items: ["Git", "GitHub", "Docker", "Linux", "Postman"] },
+		{
+			title: "Languages",
+			items: [
+				{ name: "TypeScript", project: "multi-turn-chatbot" },
+				{ name: "JavaScript", project: "omnifood" },
+				{ name: "Python" },
+			],
+		},
+		{
+			title: "Frontend",
+			items: [
+				{ name: "Next.js", project: "multi-turn-chatbot" },
+				{ name: "React", project: "multi-turn-chatbot" },
+				{ name: "Tailwind CSS", project: "multi-turn-chatbot" },
+				{ name: "HTML & CSS", project: "omnifood" },
+			],
+		},
+		{
+			title: "Backend",
+			items: [
+				{ name: "Route handlers", project: "multi-turn-chatbot" },
+				{ name: "REST APIs" },
+				{ name: "Node.js" },
+				{ name: "Express" },
+				{ name: "Flask" },
+			],
+		},
+		{
+			title: "Data",
+			items: [
+				{ name: "PostgreSQL", project: "multi-turn-chatbot" },
+				{ name: "Supabase", project: "multi-turn-chatbot" },
+				{ name: "Row-level security", project: "multi-turn-chatbot" },
+				{ name: "SQLite" },
+			],
+		},
+		{
+			title: "AI & integrations",
+			items: [
+				{ name: "Gemini API", project: "multi-turn-chatbot" },
+				{ name: "Ollama", project: "multi-turn-chatbot" },
+				{ name: "Google OAuth", project: "multi-turn-chatbot" },
+			],
+		},
+		{
+			title: "Tooling",
+			items: [
+				{ name: "Git & GitHub" },
+				{ name: "Docker" },
+				{ name: "Linux" },
+				{ name: "Postman" },
+			],
+		},
 	],
 
 	projects: [
@@ -71,32 +121,62 @@ export const site: SiteContent = {
 			slug: "multi-turn-chatbot",
 			title: "Multi-Turn AI Chatbot",
 			category: "Final Year Project",
+			year: "2026",
+			role: "Solo build — interface, route handlers, data model, analytics",
 			pain: "You can't trust a quality dashboard where the model grades its own answers.",
+			constraint:
+				"A university project with no budget for a hosted model and no real users to test against. Quality had to be measurable from the first day, by hand, or the analytics would be decoration.",
 			description:
-				"A context-aware chatbot that makes a human rate every reply — correctness, length, overall quality — before the session is allowed to advance. Inference routes to Gemini in the cloud or a local Ollama model behind one adapter, so the model is a config value rather than a code path, and identical conversations can be compared across both.",
+				"A context-aware chatbot that holds a conversation across many turns, and refuses to move on until a human has judged the reply it just gave.",
+			approach: [
+				"Inference sits behind a single adapter, so Gemini in the cloud and a locally served Ollama model are a config value rather than a code path — which makes it possible to compare latency and answer quality on identical conversations.",
+				"When a reply finishes, the composer locks and an evaluation panel takes over: correctness, length, overall quality. The turn is not committed and the session does not advance until the rating is submitted.",
+				"Each turn is classified into one of five domains, which is what makes the analytics sliceable rather than a single average.",
+				"Sessions are phase-tracked, and a dedicated endpoint finalises stale ones instead of leaving them open forever.",
+				"Thirteen migrations build a Postgres schema under row-level security, so one account can never read another's turns.",
+			],
+			defend:
+				"The forced rating. It makes the product measurably worse to use, on purpose, and it is the only reason the dashboard means anything — every figure in it comes from a human judgement rather than a model scoring its own output. LLM-as-judge is cheap and I did not trust it.",
+			unsolved:
+				"Retrieval evaluation. I can report that a passage was returned at a given similarity score. I cannot show it was the relevant passage rather than a lexically close one. Similarity is not relevance, and I have no labelled query–passage set and no recall@k against ground truth to separate the two.",
+			diagram: "chatbot-architecture",
 			tags: [
 				"Next.js",
 				"TypeScript",
-				"Flask",
-				"Python",
 				"Supabase",
 				"PostgreSQL",
-				"Ollama",
+				"Row-level security",
 				"Gemini",
+				"Ollama",
+				"Google OAuth",
 			],
 			live: "https://multiturn-chatbot.vercel.app",
 			github: "https://github.com/tecnodeveloper/mtChatbot",
-			featured: true,
 		},
 		{
-			slug: "price-watchdog",
-			title: "Price Watchdog",
-			category: "Autonomous Agent",
-			pain: "The price drops and you miss it, because nobody refreshes a product page every day.",
+			slug: "omnifood",
+			title: "Omnifood",
+			category: "Front-end build · TechInnSolutions",
+			year: "2025",
+			role: "Front-end build — markup, responsive CSS system, deployment",
+			pain: "A site that only holds together on the designer's laptop loses the customers who arrive on a phone.",
+			constraint:
+				"A static site with no framework and no build step. Every responsive decision had to be made in hand-written CSS that stayed readable months later.",
 			description:
-				"A ReAct agent that watches a product across multiple e-commerce sites and fires an alert the moment it hits a target price. An LLM does the extraction, so it picks out the right product, price and variant instead of choking on ads and related items, and it logs history so a “50% off” banner can be checked against what the thing actually cost last month.",
-			tags: ["Python", "BeautifulSoup", "Streamlit", "Gemini API", "SQLite"],
-			github: "https://github.com/tecnodeveloper/pwdAgent",
+				"A food delivery and recipe recommendation site, built as a static front end and deployed to Netlify.",
+			approach: [
+				"Five breakpoints, all declared in em rather than px, so the layout responds to the reader's own browser font size instead of overriding it — the one decision here I would argue for in a review.",
+				"The stylesheet is split three ways: primitives and reset, components, and every media query gathered in one file, so changing a breakpoint never means hunting through component styles.",
+				"A web app manifest, so it installs to a phone home screen.",
+			],
+			defend:
+				"Using em for every breakpoint. A reader who has set a larger default font size in their browser is telling you something, and px breakpoints quietly ignore it. Em breakpoints let the layout reflow with their preference rather than against it.",
+			unsolved:
+				"The JavaScript is the weakest part of this build, and I have left it honest rather than tidied it up for display. Smooth scrolling is still commented out in the source with a note to myself to come back and understand it properly. It does what it needs to — the mobile nav and the footer year — and no more.",
+			diagram: "omnifood-responsive",
+			tags: ["HTML", "CSS", "JavaScript", "Netlify"],
+			live: "https://omnifood-recluzedev.netlify.app/",
+			github: "https://github.com/tecnodeveloper/omnifood_webui",
 		},
 	],
 

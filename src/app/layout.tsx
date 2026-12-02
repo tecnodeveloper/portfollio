@@ -1,9 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import { Fraunces, DM_Sans, JetBrains_Mono } from "next/font/google";
 
 import { site } from "@/content/site";
 import "./globals.css";
+
+/**
+ * Fraunces carries the editorial voice; its optical-size axis keeps large
+ * headings characterful without making small text fussy. DM Sans reads
+ * quietly underneath it, and JetBrains Mono handles labels and metadata.
+ */
+const fraunces = Fraunces({
+	subsets: ["latin"],
+	variable: "--font-fraunces",
+	display: "swap",
+});
+
+const dmSans = DM_Sans({
+	subsets: ["latin"],
+	variable: "--font-dm-sans",
+	display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+	subsets: ["latin"],
+	variable: "--font-jetbrains",
+	display: "swap",
+});
 
 const description = `${site.name} — ${site.position}. ${site.hero.blurb}`;
 
@@ -48,7 +70,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-	themeColor: "#0a0a0a",
+	themeColor: "#0e1116",
 	colorScheme: "dark",
 };
 
@@ -72,7 +94,9 @@ function PersonJsonLd() {
 			"@type": "CollegeOrUniversity",
 			name: site.education.school,
 		},
-		knowsAbout: site.skillGroups.flatMap((group) => [...group.items]),
+		knowsAbout: site.skillGroups.flatMap((group) =>
+			group.items.map((item) => item.name),
+		),
 		sameAs: site.socials
 			.filter((s) => s.href && !s.href.startsWith("mailto:"))
 			.map((s) => s.href),
@@ -93,7 +117,7 @@ export default function RootLayout({
 	return (
 		<html
 			lang="en"
-			className={`${GeistSans.variable} ${GeistMono.variable}`}
+			className={`${fraunces.variable} ${dmSans.variable} ${jetbrains.variable}`}
 			suppressHydrationWarning
 		>
 			<head>
@@ -105,7 +129,7 @@ export default function RootLayout({
 			<body className="bg-bg text-fg antialiased">
 				<a
 					href="#main"
-					className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-medium focus:text-bg"
+					className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-medium focus:text-bg"
 				>
 					Skip to content
 				</a>
