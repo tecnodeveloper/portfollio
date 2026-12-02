@@ -118,6 +118,31 @@ export interface Project {
 	github?: string;
 }
 
+/**
+ * A slot held open for work that is not finished.
+ *
+ * Deliberately its own type rather than a `Project` with empty strings. A
+ * reserved slot has no title, no problem statement, no stack and no page, and
+ * modelling it as a half-filled project would mean every consumer — the
+ * routes, the sitemap, the index, the OG cards — learning to skip the ones
+ * that are secretly blank. Kept in its own array, none of them can see it.
+ *
+ * It exists so the gallery can be laid out against the number of entries
+ * there will be, not the number there are today.
+ *
+ * To promote one to a real project: write its content file, add it to
+ * `projects`, and delete the slot. Nothing else changes.
+ */
+export interface ReservedSlot {
+	/** A stable key for rendering. Never a route — a slot has no page. */
+	id: string;
+	/**
+	 * One true line about the work, if there is one yet. Leave it out
+	 * otherwise: an empty slot is honest, an invented one is not.
+	 */
+	note?: string;
+}
+
 export interface ExperienceEntry {
 	role: string;
 	org: string;

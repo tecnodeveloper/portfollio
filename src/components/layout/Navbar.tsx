@@ -6,6 +6,7 @@ import { Download, Menu, X } from "lucide-react";
 import { site } from "@/content/site";
 import { chapters, navLinks } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { Container } from "@/components/ui/Container";
 
 /**
@@ -150,11 +151,14 @@ export function Navbar({ mode = "home" }: { mode?: "home" | "sub" }) {
 						aria-label="Main"
 						className="flex h-16 items-center justify-between"
 					>
+						{/* The wordmark reads "Z@in", which a screen reader would
+						    announce as "Z at in". The link carries the real name. */}
 						<a
 							href={sub ? "/" : "#opening"}
-							className="font-mono text-sm font-medium tracking-[-0.02em] text-fg"
+							aria-label={`${site.name} — home`}
+							className="rounded-md transition-opacity duration-150 hover:opacity-80"
 						>
-							zain<span className="text-accent">ali</span>
+							<Wordmark />
 						</a>
 
 						<ul className="hidden items-center gap-1 md:flex">
