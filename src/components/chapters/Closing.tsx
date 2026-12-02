@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
 
 import { site } from "@/content/site";
@@ -24,8 +25,14 @@ function ColumnLabel({ children }: { children: React.ReactNode }) {
  * The oversized "Let's talk" is drawn as SVG text with `textLength`, which
  * makes it span the container exactly at every width — sizing it in vw can't
  * guarantee a fit and overshooting causes horizontal page scroll.
+ *
+ * `mode` matches the navbar: off the homepage the chapter links have to point
+ * back to it, and "back to top" means the top of this page rather than a
+ * chapter that isn't on it.
  */
-export function Closing() {
+export function Closing({ mode = "home" }: { mode?: "home" | "sub" }) {
+	const sub = mode === "sub";
+	const href = (id: string) => (sub ? `/#${id}` : `#${id}`);
 	const socials = site.socials.filter(
 		(s) => s.href && !s.href.startsWith("mailto:"),
 	);
@@ -146,7 +153,7 @@ export function Closing() {
 						<ul className="mt-4 space-y-2.5">
 							{sections.map((link) => (
 								<li key={link.id}>
-									<a href={`#${link.id}`} className={linkClass}>
+									<a href={href(link.id)} className={linkClass}>
 										<span className="font-mono text-xs text-subtle">
 											{link.index}
 										</span>
@@ -154,6 +161,12 @@ export function Closing() {
 									</a>
 								</li>
 							))}
+							<li>
+								<Link href="/projects" className={linkClass}>
+									<span className="font-mono text-xs text-subtle">01a</span>
+									All projects
+								</Link>
+							</li>
 						</ul>
 					</div>
 				</Reveal>
@@ -164,7 +177,7 @@ export function Closing() {
 					</p>
 
 					<a
-						href="#opening"
+						href={sub ? "#main" : "#opening"}
 						className="group flex items-center gap-3 justify-self-end rounded-full lg:order-3 lg:col-span-4"
 						aria-label="Back to top"
 					>

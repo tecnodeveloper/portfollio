@@ -9,12 +9,20 @@ import { cn } from "@/lib/utils";
 import { Container } from "@/components/ui/Container";
 
 /**
- * The only navigation client component on the page. It owns three things that
+ * The only navigation client component on the site. It owns three things that
  * all need the same scroll state, so they share one listener and one observer
  * rather than three: the reading-progress bar, the top bar, and the chapter
  * rail that appears on wide screens.
+ *
+ * `mode` is how it behaves off the homepage. A case study has no chapters, so
+ * the rail and the section observer are skipped entirely there and every
+ * chapter link becomes an absolute one back to the homepage — the alternative
+ * is a rail that highlights nothing and links that go nowhere.
  */
-export function Navbar() {
+export function Navbar({ mode = "home" }: { mode?: "home" | "sub" }) {
+	const sub = mode === "sub";
+	const href = (id: string) => (sub ? `/#${id}` : `#${id}`);
+
 	const [scrolled, setScrolled] = useState(false);
 	const [active, setActive] = useState<string>("opening");
 	const [open, setOpen] = useState(false);
@@ -48,6 +56,8 @@ export function Navbar() {
 	}, []);
 
 	useEffect(() => {
+		if (sub) return;
+
 		const sections = chapters
 			.map((c) => document.getElementById(c.id))
 			.filter((el): el is HTMLElement => el !== null);
@@ -66,7 +76,7 @@ export function Navbar() {
 
 		sections.forEach((el) => observer.observe(el));
 		return () => observer.disconnect();
-	}, []);
+	}, [sub]);
 
 	const close = useCallback(() => {
 		setOpen(false);
@@ -141,7 +151,7 @@ export function Navbar() {
 						className="flex h-16 items-center justify-between"
 					>
 						<a
-							href="#opening"
+							href={sub ? "/" : "#opening"}
 							className="font-mono text-sm font-medium tracking-[-0.02em] text-fg"
 						>
 							zain<span className="text-accent">ali</span>
@@ -153,7 +163,7 @@ export function Navbar() {
 								return (
 									<li key={link.id}>
 										<a
-											href={`#${link.id}`}
+											href={href(link.id)}
 											aria-current={isActive ? "true" : undefined}
 											className={cn(
 												"rounded-md px-3 py-2 text-sm transition-colors duration-150",
@@ -213,7 +223,7 @@ export function Navbar() {
 								{navLinks.map((link) => (
 									<li key={link.id}>
 										<a
-											href={`#${link.id}`}
+											href={href(link.id)}
 											onClick={close}
 											className={cn(
 												"flex items-baseline gap-4 rounded-lg px-3 py-3 text-lg transition-colors",
@@ -247,54 +257,56 @@ export function Navbar() {
 			)}
 
 			{/* Chapter rail — wide screens only, where there is margin to spare. */}
-			<nav
-				aria-label="Chapter progress"
-				className="fixed top-1/2 left-8 z-40 hidden -translate-y-1/2 xl:block"
-			>
-				<ol className="space-y-4">
-					{chapters.map((chapter) => {
-						const isActive = active === chapter.id;
-						return (
-							<li key={chapter.id}>
-								<a
-									href={`#${chapter.id}`}
-									aria-current={isActive ? "true" : undefined}
-									className="group flex items-center gap-3"
-								>
-									<span
-										className={cn(
-											"font-mono text-[10px] tracking-widest transition-colors duration-200",
-											isActive
-												? "text-accent"
-												: "text-subtle group-hover:text-muted",
-										)}
+			{!sub && (
+				<nav
+					aria-label="Chapter progress"
+					className="fixed top-1/2 left-8 z-40 hidden -translate-y-1/2 xl:block"
+				>
+					<ol className="space-y-4">
+						{chapters.map((chapter) => {
+							const isActive = active === chapter.id;
+							return (
+								<li key={chapter.id}>
+									<a
+										href={`#${chapter.id}`}
+										aria-current={isActive ? "true" : undefined}
+										className="group flex items-center gap-3"
 									>
-										{chapter.index}
-									</span>
-									<span
-										className={cn(
-											"h-px transition-all duration-200",
-											isActive
-												? "w-8 bg-accent"
-												: "w-4 bg-border group-hover:w-6 group-hover:bg-border-hover",
-										)}
-									/>
-									<span
-										className={cn(
-											"font-mono text-[10px] tracking-[0.15em] uppercase transition-opacity duration-200",
-											isActive
-												? "text-accent opacity-100"
-												: "text-muted opacity-0 group-hover:opacity-100",
-										)}
-									>
-										{chapter.label}
-									</span>
-								</a>
-							</li>
-						);
-					})}
-				</ol>
-			</nav>
+										<span
+											className={cn(
+												"font-mono text-[10px] tracking-widest transition-colors duration-200",
+												isActive
+													? "text-accent"
+													: "text-subtle group-hover:text-muted",
+											)}
+										>
+											{chapter.index}
+										</span>
+										<span
+											className={cn(
+												"h-px transition-all duration-200",
+												isActive
+													? "w-8 bg-accent"
+													: "w-4 bg-border group-hover:w-6 group-hover:bg-border-hover",
+											)}
+										/>
+										<span
+											className={cn(
+												"font-mono text-[10px] tracking-[0.15em] uppercase transition-opacity duration-200",
+												isActive
+													? "text-accent opacity-100"
+													: "text-muted opacity-0 group-hover:opacity-100",
+											)}
+										>
+											{chapter.label}
+										</span>
+									</a>
+								</li>
+							);
+						})}
+					</ol>
+				</nav>
+			)}
 		</>
 	);
 }

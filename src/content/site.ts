@@ -1,13 +1,15 @@
 import type { SiteContent } from "./types";
 
 /**
- * Single source of truth for everything the site says.
+ * Single source of truth for everything the site says about Zain himself.
  *
- * Rules, in order of importance:
- *  1. Nothing here is claimed unless the repository or the CV supports it.
- *  2. Every project needs a one-line `pain`. No pain line, no case study.
- *  3. Every case study carries an `unsolved`. A portfolio that admits a limit
- *     is more believable than one that doesn't.
+ * Projects live in ./projects — one file each, registered in ./projects/index
+ * — so that adding a case study never means editing this file, and so the
+ * homepage can import the handful of fields it shows without pulling in every
+ * case study's prose.
+ *
+ * The one rule that governs both: nothing here is claimed unless the
+ * repository or the CV supports it.
  */
 export const site: SiteContent = {
 	name: "Zain Ali",
@@ -113,70 +115,6 @@ export const site: SiteContent = {
 				{ name: "Linux" },
 				{ name: "Postman" },
 			],
-		},
-	],
-
-	projects: [
-		{
-			slug: "multi-turn-chatbot",
-			title: "Multi-Turn AI Chatbot",
-			category: "Final Year Project",
-			year: "2026",
-			role: "Solo build — interface, route handlers, data model, analytics",
-			pain: "You can't trust a quality dashboard where the model grades its own answers.",
-			constraint:
-				"A university project with no budget for a hosted model and no real users to test against. Quality had to be measurable from the first day, by hand, or the analytics would be decoration.",
-			description:
-				"A context-aware chatbot that holds a conversation across many turns, and refuses to move on until a human has judged the reply it just gave.",
-			approach: [
-				"Inference sits behind a single adapter, so Gemini in the cloud and a locally served Ollama model are a config value rather than a code path — which makes it possible to compare latency and answer quality on identical conversations.",
-				"When a reply finishes, the composer locks and an evaluation panel takes over: correctness, length, overall quality. The turn is not committed and the session does not advance until the rating is submitted.",
-				"Each turn is classified into one of five domains, which is what makes the analytics sliceable rather than a single average.",
-				"Sessions are phase-tracked, and a dedicated endpoint finalises stale ones instead of leaving them open forever.",
-				"Thirteen migrations build a Postgres schema under row-level security, so one account can never read another's turns.",
-			],
-			defend:
-				"The forced rating. It makes the product measurably worse to use, on purpose, and it is the only reason the dashboard means anything — every figure in it comes from a human judgement rather than a model scoring its own output. LLM-as-judge is cheap and I did not trust it.",
-			unsolved:
-				"Retrieval evaluation. I can report that a passage was returned at a given similarity score. I cannot show it was the relevant passage rather than a lexically close one. Similarity is not relevance, and I have no labelled query–passage set and no recall@k against ground truth to separate the two.",
-			diagram: "chatbot-architecture",
-			tags: [
-				"Next.js",
-				"TypeScript",
-				"Supabase",
-				"PostgreSQL",
-				"Row-level security",
-				"Gemini",
-				"Ollama",
-				"Google OAuth",
-			],
-			live: "https://multiturn-chatbot.vercel.app",
-			github: "https://github.com/tecnodeveloper/mtChatbot",
-		},
-		{
-			slug: "omnifood",
-			title: "Omnifood",
-			category: "Front-end build · TechInnSolutions",
-			year: "2025",
-			role: "Front-end build — markup, responsive CSS system, deployment",
-			pain: "A site that only holds together on the designer's laptop loses the customers who arrive on a phone.",
-			constraint:
-				"A static site with no framework and no build step. Every responsive decision had to be made in hand-written CSS that stayed readable months later.",
-			description:
-				"A food delivery and recipe recommendation site, built as a static front end and deployed to Netlify.",
-			approach: [
-				"Five breakpoints, all declared in em rather than px, so the layout responds to the reader's own browser font size instead of overriding it — the one decision here I would argue for in a review.",
-				"The stylesheet is split three ways: primitives and reset, components, and every media query gathered in one file, so changing a breakpoint never means hunting through component styles.",
-				"A web app manifest, so it installs to a phone home screen.",
-			],
-			defend:
-				"Using em for every breakpoint. A reader who has set a larger default font size in their browser is telling you something, and px breakpoints quietly ignore it. Em breakpoints let the layout reflow with their preference rather than against it.",
-			unsolved:
-				"The JavaScript is the weakest part of this build, and I have left it honest rather than tidied it up for display. Smooth scrolling is still commented out in the source with a note to myself to come back and understand it properly. It does what it needs to — the mobile nav and the footer year — and no more.",
-			diagram: "omnifood-responsive",
-			tags: ["HTML", "CSS", "JavaScript", "Netlify"],
-			live: "https://omnifood-recluzedev.netlify.app/",
-			github: "https://github.com/tecnodeveloper/omnifood_webui",
 		},
 	],
 

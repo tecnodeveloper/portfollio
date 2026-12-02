@@ -18,12 +18,65 @@ export interface SkillGroup {
 	items: readonly Skill[];
 }
 
-/** Each case study gets its own visual, drawn from what the repo actually shows. */
-export type DiagramKind = "chatbot-architecture" | "omnifood-responsive";
+/**
+ * A technical figure: an architecture diagram or a further illustration, drawn
+ * by hand for one project and rendered only on that project's case-study page.
+ *
+ * Each one is built from that project's own source — the components it really
+ * has, the technologies it really uses, the relationships that really exist.
+ * A figure that cannot be traced back to source does not get drawn.
+ */
+export type FigureKind = "chatbot-architecture" | "omnifood-stylesheet";
+
+/** Original cover artwork, drawn per project. Never a diagram. */
+export type CoverArtKind = "chatbot-rating-gate";
+
+/** A raster asset shipped from /public, sized at rest so nothing reflows. */
+export interface ProjectImage {
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+	caption?: string;
+}
+
+/**
+ * The project's cover — its visual identity in the gallery.
+ *
+ * Deliberately a different type from `FigureKind`, with no variant that can
+ * name a figure. An architecture diagram is documentation: it answers "how is
+ * this built", which nobody has asked yet at the moment they are scanning a
+ * gallery. A cover answers "what is this". They are not the same picture at
+ * two sizes, and the diagram must never be used as the thumbnail.
+ *
+ *   image  the product itself — a real screenshot of a real deployment.
+ *   art    original artwork, for a project with nothing capturable: the one
+ *          moment that defines the product, drawn rather than documented.
+ *
+ * Covers carry their own project's colours, not this site's tokens. A
+ * screenshot arrives full of them anyway, and cover art that adopted the
+ * portfolio's palette would make every project look like the same project —
+ * which is the failure this field exists to prevent.
+ */
+export type ProjectCover =
+	| {
+			kind: "image";
+			image: ProjectImage;
+			/** Browser chrome around the shot, so it reads as a capture. */
+			frame?: "browser";
+	  }
+	| { kind: "art"; art: CoverArtKind; alt: string };
 
 export interface Project {
 	slug: string;
 	title: string;
+	/**
+	 * What kind of engineering this was. Distinct from `category`, which says
+	 * what the project was: this says what the work was. The index groups by
+	 * it, so it is also the axis a filter would use once there are enough
+	 * projects to need one.
+	 */
+	discipline: string;
 	category: string;
 	year: string;
 	/** What Zain himself did — stated plainly, never "I built the whole thing". */
@@ -31,7 +84,8 @@ export interface Project {
 	/**
 	 * The one-line problem this project exists to solve, in plain English.
 	 * Required, and never empty: a project that cannot be reduced to a single
-	 * sentence of pain does not belong on this site.
+	 * sentence of pain does not belong on this site. It is also the card's
+	 * only prose, and the page description search engines show.
 	 */
 	pain: string;
 	/** What made it hard — the thing that shaped every decision after it. */
@@ -47,8 +101,19 @@ export interface Project {
 	 * junior portfolio can carry, and almost none of them do it.
 	 */
 	unsolved?: string;
-	diagram?: DiagramKind;
+	/** Gallery cover. Required — every project has an identity. */
+	cover: ProjectCover;
+	/** Case study only: the architecture, where there is one worth drawing. */
+	diagram?: FigureKind;
+	/** What to call that figure's section. Defaults to "Architecture". */
+	figureLabel?: string;
+	/** Case study only: any further technical figures. */
+	illustrations?: readonly FigureKind[];
+	/** Case study only: evidence of the running thing. */
+	screenshots?: readonly ProjectImage[];
 	tags: readonly string[];
+	/** Lifts the project into the homepage gallery. A selection, not the list. */
+	featured?: boolean;
 	live?: string;
 	github?: string;
 }
@@ -100,7 +165,6 @@ export interface SiteContent {
 		stats: readonly { label: string; value: string }[];
 	};
 	skillGroups: readonly SkillGroup[];
-	projects: readonly Project[];
 	experience: readonly ExperienceEntry[];
 	education: Education;
 	certifications: readonly Certification[];
