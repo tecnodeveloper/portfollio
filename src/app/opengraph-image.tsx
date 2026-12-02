@@ -8,8 +8,8 @@ export const contentType = "image/png";
 
 /**
  * Generated at build time, so there is no static og.png to keep in sync.
- * A shared link is often the first impression, and recall is the goal, so it
- * carries exactly the two things worth remembering: the name and the position.
+ * A shared link is often the first impression, so it carries the same three
+ * things the page opens with: the name, the claim, and the role.
  */
 export default function OpenGraphImage() {
 	return new ImageResponse(
@@ -21,7 +21,7 @@ export default function OpenGraphImage() {
 					display: "flex",
 					flexDirection: "column",
 					justifyContent: "center",
-					background: "#0a0a0a",
+					background: "#0e1116",
 					padding: "80px",
 				}}
 			>
@@ -31,55 +31,60 @@ export default function OpenGraphImage() {
 						alignItems: "center",
 						gap: "16px",
 						fontSize: 24,
-						color: "#34d399",
+						color: "#c9973f",
 						letterSpacing: "0.2em",
 						textTransform: "uppercase",
 					}}
 				>
 					<div
 						style={{
-							width: 12,
-							height: 12,
+							width: 10,
+							height: 10,
 							borderRadius: 999,
-							background: "#34d399",
+							background: "#c9973f",
 						}}
 					/>
-					{site.location}
+					{site.name}
 				</div>
 
 				<div
 					style={{
-						marginTop: 32,
-						fontSize: 112,
-						fontWeight: 700,
-						color: "#fafafa",
-						letterSpacing: "-0.03em",
+						marginTop: 36,
+						fontSize: 66,
+						fontWeight: 600,
+						color: "#e8edf2",
+						letterSpacing: "-0.02em",
+						lineHeight: 1.15,
 						display: "flex",
-						gap: "24px",
+						flexWrap: "wrap",
+						maxWidth: 1000,
 					}}
 				>
-					<span>{site.hero.headlineLead}</span>
-					<span style={{ color: "#34d399" }}>{site.hero.headlineAccent}</span>
+					{site.hero.statementLead}&nbsp;
+					<span style={{ color: "#c9973f" }}>{site.hero.statementAccent}</span>
+					{site.hero.statementTail}
 				</div>
 
 				<div
 					style={{
-						marginTop: 16,
-						fontSize: 42,
-						color: "#a1a1aa",
-						letterSpacing: "-0.01em",
+						marginTop: 44,
+						height: 1,
+						width: 240,
+						background: "#5a4420",
+					}}
+				/>
+
+				<div
+					style={{
+						marginTop: 28,
+						fontSize: 30,
+						color: "#919ba7",
 					}}
 				>
 					{site.position}
 				</div>
 
-				<div
-					style={{
-						marginTop: 56,
-						fontSize: 28,
-						color: "#71717a",
-					}}
-				>
+				<div style={{ marginTop: 44, fontSize: 24, color: "#6c7681" }}>
 					{site.siteUrl.replace("https://", "")}
 				</div>
 			</div>

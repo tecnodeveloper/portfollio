@@ -6,26 +6,51 @@ export interface Social {
 	icon: SocialIcon;
 }
 
+/** A technology, optionally tied to the case study that proves it. */
+export interface Skill {
+	name: string;
+	/** Slug of the project where this was actually used. */
+	project?: string;
+}
+
 export interface SkillGroup {
 	title: string;
-	items: readonly string[];
+	items: readonly Skill[];
 }
+
+/** Each case study gets its own visual, drawn from what the repo actually shows. */
+export type DiagramKind = "chatbot-architecture" | "omnifood-responsive";
 
 export interface Project {
 	slug: string;
 	title: string;
 	category: string;
+	year: string;
+	/** What Zain himself did — stated plainly, never "I built the whole thing". */
+	role: string;
 	/**
 	 * The one-line problem this project exists to solve, in plain English.
 	 * Required, and never empty: a project that cannot be reduced to a single
 	 * sentence of pain does not belong on this site.
 	 */
 	pain: string;
+	/** What made it hard — the thing that shaped every decision after it. */
+	constraint?: string;
 	description: string;
+	/** How it works, grounded in the repository. */
+	approach?: readonly string[];
+	/** The decision worth arguing for in a code review. */
+	defend?: string;
+	/**
+	 * What was NOT solved. Deliberately given the same visual weight as
+	 * `defend`: admitting a limit is the strongest credibility signal a
+	 * junior portfolio can carry, and almost none of them do it.
+	 */
+	unsolved?: string;
+	diagram?: DiagramKind;
 	tags: readonly string[];
 	live?: string;
 	github?: string;
-	featured?: boolean;
 }
 
 export interface ExperienceEntry {
@@ -64,9 +89,10 @@ export interface SiteContent {
 	socials: readonly Social[];
 	hero: {
 		eyebrow: string;
-		headlineLead: string;
-		headlineAccent: string;
-		tagline: string;
+		/** The statement, split so one phrase can be emphasised. */
+		statementLead: string;
+		statementAccent: string;
+		statementTail: string;
 		blurb: string;
 	};
 	about: {

@@ -3,6 +3,7 @@ import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
 import { site } from "@/content/site";
 import { navLinks } from "@/lib/nav";
 import { Container } from "@/components/ui/Container";
+import { RailDivider } from "@/components/ui/Chapter";
 import { Reveal } from "@/components/ui/Reveal";
 
 const linkClass =
@@ -10,25 +11,21 @@ const linkClass =
 
 function ColumnLabel({ children }: { children: React.ReactNode }) {
 	return (
-		<h3 className="font-mono text-xs font-medium tracking-[0.15em] text-subtle uppercase">
+		<h3 className="font-mono text-xs font-medium tracking-[0.18em] text-subtle uppercase">
 			{children}
 		</h3>
 	);
 }
 
 /**
- * Closing block — contact and footer in one, so the page ends on a statement
- * rather than trailing off through a thin section into a thinner footer.
+ * Contact and footer in one closing block, on the same 12-column grid as the
+ * link columns beneath it, so everything sits on three shared rails.
  *
- * Laid out on a 12-column grid with three 4-column rails. The intro, the link
- * columns and the baseline bar all snap to those same rails, so the block reads
- * as one composed unit instead of a stack of unrelated left/right rows.
- *
- * The oversized "Let's talk" is the whole point: set just above the page
- * background so it reads as texture, and lighting up in accent on hover. It is
- * the mailto, so the largest thing on the page is also the thing to click.
+ * The oversized "Let's talk" is drawn as SVG text with `textLength`, which
+ * makes it span the container exactly at every width — sizing it in vw can't
+ * guarantee a fit and overshooting causes horizontal page scroll.
  */
-export function Contact() {
+export function Closing() {
 	const socials = site.socials.filter(
 		(s) => s.href && !s.href.startsWith("mailto:"),
 	);
@@ -38,16 +35,21 @@ export function Contact() {
 		<footer
 			id="contact"
 			aria-labelledby="contact-heading"
-			className="border-t border-border pt-16 pb-12 sm:pt-24"
+			className="grain relative scroll-mt-20 pt-4 pb-12"
 		>
 			<Container>
-				{/* Row 1 — intro on the left rail, status on the right. */}
+				<RailDivider />
+			</Container>
+
+			<Container className="relative pt-16 sm:pt-20">
 				<Reveal className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-8">
 					<div className="lg:col-span-7">
 						<p className="font-mono text-xs tracking-[0.2em] text-subtle uppercase">
+							<span className="text-accent">04</span>
+							<span className="mx-3 text-border-hover">—</span>
 							{site.contact.eyebrow}
 						</p>
-						<p className="mt-3 max-w-lg text-sm text-muted">
+						<p className="mt-4 max-w-lg text-sm text-muted">
 							{site.contact.blurb}
 						</p>
 					</div>
@@ -67,7 +69,6 @@ export function Contact() {
 					</div>
 				</Reveal>
 
-				{/* Row 2 — the headline, spanning the full width. */}
 				<Reveal delay={0.06}>
 					<h2 id="contact-heading" className="mt-12 sm:mt-16">
 						<a
@@ -75,9 +76,6 @@ export function Contact() {
 							className="group block"
 							aria-label={`${site.contact.heading} — email ${site.email}`}
 						>
-							{/* Drawn as SVG text rather than sized in vw: textLength
-							    makes it span the container exactly at every width, so it
-							    always fills the line and can never overflow the page. */}
 							<svg
 								viewBox="0 0 1000 215"
 								className="w-full"
@@ -91,7 +89,7 @@ export function Contact() {
 									lengthAdjust="spacing"
 									fontSize="200"
 									fontWeight="600"
-									className="fill-ghost font-sans transition-[fill] duration-300 group-hover:fill-accent"
+									className="fill-ghost font-display transition-[fill] duration-300 group-hover:fill-accent"
 								>
 									{site.contact.heading}
 								</text>
@@ -100,7 +98,6 @@ export function Contact() {
 					</h2>
 				</Reveal>
 
-				{/* Row 3 — three link columns on the same rails. */}
 				<Reveal
 					delay={0.12}
 					className="mt-14 grid gap-y-10 border-t border-border pt-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8"
@@ -111,7 +108,7 @@ export function Contact() {
 							<li>
 								<a
 									href={`mailto:${site.email}`}
-									className="font-mono text-sm text-accent underline-offset-4 transition-all hover:underline"
+									className="font-mono text-sm text-link underline-offset-4 transition-all hover:underline"
 								>
 									{site.email}
 								</a>
@@ -145,11 +142,14 @@ export function Contact() {
 					</div>
 
 					<div className="lg:col-span-4">
-						<ColumnLabel>Sections</ColumnLabel>
+						<ColumnLabel>Chapters</ColumnLabel>
 						<ul className="mt-4 space-y-2.5">
 							{sections.map((link) => (
 								<li key={link.id}>
 									<a href={`#${link.id}`} className={linkClass}>
+										<span className="font-mono text-xs text-subtle">
+											{link.index}
+										</span>
 										{link.label}
 									</a>
 								</li>
@@ -158,21 +158,20 @@ export function Contact() {
 					</div>
 				</Reveal>
 
-				{/* Row 4 — baseline bar, aligned to the same three rails. */}
 				<div className="mt-14 grid grid-cols-2 items-center gap-4 border-t border-border pt-8 lg:grid-cols-12 lg:gap-x-8">
 					<p className="font-mono text-xs text-subtle lg:col-span-4">
 						© {new Date().getFullYear()} {site.name}
 					</p>
 
 					<a
-						href="#home"
+						href="#opening"
 						className="group flex items-center gap-3 justify-self-end rounded-full lg:order-3 lg:col-span-4"
 						aria-label="Back to top"
 					>
 						<span className="hidden font-mono text-xs tracking-[0.15em] text-muted uppercase transition-colors duration-150 group-hover:text-fg sm:inline">
 							Back to top
 						</span>
-						<span className="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-muted transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-accent-dim group-hover:text-accent">
+						<span className="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-muted transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-accent group-hover:text-accent">
 							<ArrowUp className="size-4" aria-hidden="true" />
 						</span>
 					</a>
