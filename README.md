@@ -1,13 +1,13 @@
 <div align="center">
 
-# [Portfolio](https://portfollio-git-field-notes-redesign-zain-alis-projects-c81d61de.vercel.app/#opening)
+# [Portfolio](https://portfollio-dun-theta.vercel.app/)
 
 A statically rendered personal portfolio structured as an engineering logbook: each build
 leads with the problem it solves, shows how it actually works through a hand-drawn
 architecture diagram, and closes with the decision worth defending — and the one that
 was never solved.
 
-**[Portfollio](https://portfollio-git-field-notes-redesign-zain-alis-projects-c81d61de.vercel.app/#opening) — Zain Ali**
+**[Portfollio](https://portfollio-dun-theta.vercel.app/) — Zain Ali**
 
 <img alt="Next.js" src="https://img.shields.io/badge/Next.js_15-000000?style=flat-square" />
 <img alt="React" src="https://img.shields.io/badge/React_19-087EA4?style=flat-square" />
