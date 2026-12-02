@@ -179,7 +179,6 @@ portfollio/
 │   ├── components/
 │   │   ├── brand/
 │   │   │   ├── ZainMark.tsx        The Z@in mark — ring, Z, brass tittle
-│   │   │   ├── Wordmark.tsx        Mark + "Z@in", for header and footer
 │   │   │   └── mark-data-uri.ts    The same mark, base64, for next/og
 │   │   ├── layout/
 │   │   │   └── Navbar.tsx          Progress bar + top bar + chapter rail (client)
@@ -463,8 +462,8 @@ makes it one mark.
 
 | Use | Component | Notes |
 |:---|:---|:---|
-| Header | `Wordmark` | Mark at 20 px plus `Z@in` in JetBrains Mono, `@` in brass |
-| Footer | `ZainMark` | Mark alone at 16 px — the wordmark beside the name would print the same four letters twice |
+| Header | `ZainMark` | The mark alone, 28 px |
+| Footer | `ZainMark` | The mark alone, 16 px, beside the copyright line |
 | Favicon | `src/app/icon.svg` | Mark knocked out of a dark rounded tile, heavier stroke. Standalone SVG with literal hex, because a favicon renders without a stylesheet |
 | Social cards | `mark-data-uri.ts` | The same paths, base64. Satori renders only a narrow subset of SVG as elements, so `next/og` takes an `<img>` |
 
@@ -476,9 +475,13 @@ a tab strip. The tile is there for exactly that reason.
 **The mark takes `currentColor`**, so it inverts correctly anywhere, and only the tittle is
 hard-coded to `--color-accent`.
 
-**Accessibility.** The header link carries `aria-label="Zain Ali — home"`, because a screen
-reader reads the wordmark `Z@in` as "Z at in". The mark is `role="presentation"` unless
-given a `title`.
+**There is no wordmark.** The mark already carries the Z, the `@` and the `i`'s tittle, so
+setting `Z@in` beside it printed the name twice — it was tried, and it read as a badge with
+a label stuck to it rather than as one identity. The mark stands alone everywhere.
+
+**Accessibility.** The mark is `role="presentation"` unless given a `title`, and the header
+link carries `aria-label="Zain Ali — home"`, so the brand has a spoken name even though no
+text is set.
 
 ---
 
@@ -729,8 +732,9 @@ A compact summary for agents working on this repository.
 strict, Tailwind v4 CSS-first tokens, all copy in typed content modules, hand-authored SVG
 covers and figures, two client components, no database, no environment variables, no tests.
 
-**Brand.** The identity is Z@in — a mark, a wordmark and a favicon, all drawn from one set
-of paths. It is a visual brand only: the person is still Zain Ali everywhere a name appears.
+**Brand.** The identity is Z@in, carried by a single mark — no wordmark — used in the
+header, the footer, the favicon and the social cards from one set of paths. It is a visual
+brand only: the person is still Zain Ali everywhere a name appears.
 
 **Shape.** A chaptered homepage plus a two-level project structure — a gallery of featured
 projects on `/`, a full index at `/projects`, and one statically generated case study per
@@ -751,7 +755,7 @@ routes, sitemap entries, OG cards and numbering all derive from that array.
   "projects": { "registry": "src/content/projects/index.ts", "one_file_each": "src/content/projects/<slug>.ts", "route": "/projects/[slug]", "index_route": "/projects", "dynamic_params": false, "count_is_not_fixed": true },
   "visuals": { "covers": ["image", "art"], "figures": ["chatbot-architecture", "omnifood-stylesheet"], "cover_may_be_a_figure": false, "figures_on_homepage": false },
   "reserved_slots": { "type": "ReservedSlot", "array": "reserved", "has_route": false, "has_sitemap_entry": false, "is_a_project": false },
-  "brand": { "mark": "src/components/brand/ZainMark.tsx", "wordmark": "src/components/brand/Wordmark.tsx", "favicon": "src/app/icon.svg", "og": "src/components/brand/mark-data-uri.ts", "name_unchanged": "Zain Ali" },
+  "brand": { "mark": "src/components/brand/ZainMark.tsx", "wordmark": null, "favicon": "src/app/icon.svg", "og": "src/components/brand/mark-data-uri.ts", "name_unchanged": "Zain Ali" },
   "dependencies": { "runtime": 6, "animation_library": null, "image_component": null, "image_assets": 2 },
   "budget": { "first_load_js_kb": 140, "current_kb": 116 },
   "env": [],
