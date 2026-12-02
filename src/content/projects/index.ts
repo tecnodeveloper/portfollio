@@ -1,4 +1,4 @@
-import type { Project } from "../types";
+import type { Project, ReservedSlot } from "../types";
 import { multiTurnChatbot } from "./multi-turn-chatbot";
 import { omnifood } from "./omnifood";
 
@@ -16,6 +16,30 @@ export const projects: readonly Project[] = [multiTurnChatbot, omnifood];
 
 /** What the homepage gallery shows — a selection, not the list. */
 export const featuredProjects = projects.filter((p) => p.featured);
+
+/**
+ * Slots held open for work in progress, shown after the published projects.
+ *
+ * These are not projects and must never be treated as any: they have no page,
+ * no sitemap entry, no OG card and no content. They exist so the gallery is
+ * laid out against the shelf that is coming rather than the shelf that is
+ * here, and so the next project can be dropped in without the layout being
+ * reconsidered.
+ *
+ * Add a `note` only when there is something true to say. Removing an entry
+ * from this array is all it takes to retire a slot.
+ */
+export const reserved: readonly ReservedSlot[] = [{ id: "slot-a" }, { id: "slot-b" }];
+
+/**
+ * The printed number a reserved slot carries, continuing the published
+ * sequence. Derived, so promoting a slot or adding a project renumbers
+ * everything on its own.
+ */
+export function reservedIndex(id: string): string {
+	const i = reserved.findIndex((slot) => slot.id === id);
+	return String(projects.length + i + 1).padStart(2, "0");
+}
 
 export const projectSlugs = projects.map((p) => p.slug);
 

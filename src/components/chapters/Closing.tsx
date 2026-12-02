@@ -3,6 +3,7 @@ import { ArrowUp, ArrowUpRight, Download } from "lucide-react";
 
 import { site } from "@/content/site";
 import { navLinks } from "@/lib/nav";
+import { ZainMark } from "@/components/brand/ZainMark";
 import { Container } from "@/components/ui/Container";
 import { RailDivider } from "@/components/ui/Chapter";
 import { Reveal } from "@/components/ui/Reveal";
@@ -172,8 +173,11 @@ export function Closing({ mode = "home" }: { mode?: "home" | "sub" }) {
 				</Reveal>
 
 				<div className="mt-14 grid grid-cols-2 items-center gap-4 border-t border-border pt-8 lg:grid-cols-12 lg:gap-x-8">
-					<p className="font-mono text-xs text-subtle lg:col-span-4">
-						© {new Date().getFullYear()} {site.name}
+					<p className="flex items-center gap-2.5 font-mono text-xs text-subtle lg:col-span-4">
+						{/* The mark alone here — the wordmark beside the name would be
+						    the same four letters printed twice. */}
+						<ZainMark className="size-4 shrink-0" />© {new Date().getFullYear()}{" "}
+						{site.name}
 					</p>
 
 					<a

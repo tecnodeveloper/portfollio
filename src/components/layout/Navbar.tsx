@@ -6,6 +6,7 @@ import { Download, Menu, X } from "lucide-react";
 import { site } from "@/content/site";
 import { chapters, navLinks } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { ZainMark } from "@/components/brand/ZainMark";
 import { Container } from "@/components/ui/Container";
 
 /**
@@ -150,11 +151,15 @@ export function Navbar({ mode = "home" }: { mode?: "home" | "sub" }) {
 						aria-label="Main"
 						className="flex h-16 items-center justify-between"
 					>
+						{/* The mark alone. It already contains the Z, the @ and the
+						    i's tittle, so setting "Z@in" beside it printed the name
+						    twice. The link carries the real name for screen readers. */}
 						<a
 							href={sub ? "/" : "#opening"}
-							className="font-mono text-sm font-medium tracking-[-0.02em] text-fg"
+							aria-label={`${site.name} — home`}
+							className="rounded-md transition-opacity duration-150 hover:opacity-75"
 						>
-							zain<span className="text-accent">ali</span>
+							<ZainMark className="size-7 text-fg" />
 						</a>
 
 						<ul className="hidden items-center gap-1 md:flex">

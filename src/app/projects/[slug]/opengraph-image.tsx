@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { MARK_DATA_URI } from "@/components/brand/mark-data-uri";
 import { getProject, projects } from "@/content/projects";
 import { site } from "@/content/site";
 
@@ -43,21 +44,15 @@ export default async function Image({
 					style={{
 						display: "flex",
 						alignItems: "center",
-						gap: "16px",
+						gap: "20px",
 						fontSize: 22,
 						color: "#c9973f",
 						letterSpacing: "0.2em",
 						textTransform: "uppercase",
 					}}
 				>
-					<div
-						style={{
-							width: 10,
-							height: 10,
-							borderRadius: 999,
-							background: "#c9973f",
-						}}
-					/>
+					{/* eslint-disable-next-line @next/next/no-img-element */}
+					<img src={MARK_DATA_URI} width={44} height={44} alt="" />
 					{project?.discipline ?? "Case study"}
 				</div>
 

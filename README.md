@@ -25,10 +25,11 @@ was never solved.
 
 **[Overview](#overview)** &nbsp;|&nbsp; **[Design Direction](#design-direction)** &nbsp;|&nbsp; **[Architecture](#architecture)** &nbsp;|&nbsp; **[Tech Stack](#tech-stack)**
 **[Repository Layout](#repository-layout)** &nbsp;|&nbsp; **[Chapters](#chapters)** &nbsp;|&nbsp; **[Project Architecture](#project-architecture)**
-**[Content Model](#content-model)** &nbsp;|&nbsp; **[Design Tokens](#design-tokens)** &nbsp;|&nbsp; **[Diagrams](#diagrams)** &nbsp;|&nbsp; **[Motion](#motion)**
+**[Content Model](#content-model)** &nbsp;|&nbsp; **[Design Tokens](#design-tokens)** &nbsp;|&nbsp; **[Brand](#brand)**
+**[Diagrams](#diagrams)** &nbsp;|&nbsp; **[Motion](#motion)**
 **[Prerequisites](#prerequisites)** &nbsp;|&nbsp; **[Installation](#installation)** &nbsp;|&nbsp; **[Running the Project](#running-the-project)** &nbsp;|&nbsp; **[Scripts](#scripts)**
 **[Routes](#routes)** &nbsp;|&nbsp; **[Accessibility](#accessibility)** &nbsp;|&nbsp; **[Performance](#performance)**
-**[For AI Agents](#for-ai-agents)** &nbsp;|&nbsp; **[Credits](#credits)**
+**[For AI Agents](#for-ai-agents)** &nbsp;|&nbsp; **[AI Agent Instructions](#ai-agent-instructions)** &nbsp;|&nbsp; **[Credits](#credits)**
 
 </div>
 
@@ -166,6 +167,7 @@ portfollio/
 │   │   ├── layout.tsx              Fonts, metadata, viewport, Person JSON-LD, skip link
 │   │   ├── page.tsx                Composes Navbar + 4 chapters + Closing
 │   │   ├── globals.css             @theme tokens, base layer, grain, rail, keyframes
+│   │   ├── icon.svg                Favicon — the mark on a dark tile
 │   │   ├── opengraph-image.tsx     1200x630 OG card, generated at build
 │   │   ├── projects/
 │   │   │   ├── page.tsx            /projects — the full index, grouped by discipline
@@ -175,6 +177,9 @@ portfollio/
 │   │   ├── sitemap.ts              /sitemap.xml — homepage, index and every project
 │   │   └── robots.ts               /robots.txt
 │   ├── components/
+│   │   ├── brand/
+│   │   │   ├── ZainMark.tsx        The Z@in mark — ring, Z, brass tittle
+│   │   │   └── mark-data-uri.ts    The same mark, base64, for next/og
 │   │   ├── layout/
 │   │   │   └── Navbar.tsx          Progress bar + top bar + chapter rail (client)
 │   │   ├── chapters/
@@ -187,9 +192,11 @@ portfollio/
 │   │   │   ├── ProjectCard.tsx     Gallery card — cover, pain, stack, one link
 │   │   │   ├── ProjectCover.tsx    Screenshot or artwork; never a diagram
 │   │   │   ├── ProjectRow.tsx      Index row — the same project, built to be scanned
+│   │   │   ├── ReservedCard.tsx    A held slot, in the same grid as a real card
 │   │   │   └── CaseStudy.tsx       The whole technical story, case-study page only
 │   │   ├── covers/
-│   │   │   └── ChatbotRatingGate.tsx      Original cover art, product's own palette
+│   │   │   ├── ChatbotRatingGate.tsx      Original cover art, product's own palette
+│   │   │   └── ReservedPlate.tsx          Printer's holding plate, for a slot
 │   │   ├── diagrams/
 │   │   │   ├── ChatbotArchitecture.tsx    Six-layer request path (case study only)
 │   │   │   └── OmnifoodStylesheet.tsx     File split + breakpoints (case study only)
@@ -204,7 +211,7 @@ portfollio/
 │   ├── content/
 │   │   ├── site.ts                 Identity, hero, about, skills, experience, contact
 │   │   ├── projects/
-│   │   │   ├── index.ts            ← the registry: add a project here and nowhere else
+│   │   │   ├── index.ts            ← the registry: projects AND reserved slots
 │   │   │   ├── multi-turn-chatbot.ts
 │   │   │   └── omnifood.ts
 │   │   └── types.ts                SiteContent, Project, ProjectCover, FigureKind, …
@@ -298,6 +305,26 @@ D — Stack             every chip, not just the first four
 ← all projects
 ```
 
+### Reserved slots
+
+The gallery also renders **reserved slots** — placeholders for work that is not finished,
+so the layout can be seen against the shelf that is coming rather than the shelf that is
+here.
+
+A slot is a `ReservedSlot`, not a `Project` with empty strings, and it lives in its own
+array. That is the whole safety property: the routes, `generateStaticParams`, the sitemap,
+the OG cards and the index all read `projects`, so none of them can see a slot. There is no
+`/projects/slot-a`, no sitemap entry and no social card — verified against the build output.
+
+On the page a slot is recessed to the page ground rather than raised onto a surface, carries
+a printer's holding plate instead of a cover, and has no link, no stack and no hover.
+Nothing is faded: a half-opacity card reads as broken, a quiet complete one reads as
+deliberate. Its number continues the published sequence and is derived, so promoting a slot
+renumbers everything on its own.
+
+**To promote a slot:** write its content file, add it to `projects`, delete the slot from
+`reserved`. Nothing else changes.
+
 **Adding a project** touches three things and no component:
 
 1. Write `src/content/projects/<slug>.ts` — one typed `Project` object, with
@@ -335,6 +362,7 @@ thousand lines long.
 | `ProjectCover` | The gallery cover — `image` (a real screenshot) or `art` (original artwork). Has no variant that can name a figure |
 | `FigureKind` | A technical figure: an architecture diagram or further illustration. Case-study pages only |
 | `ProjectImage` | A raster asset in `/public`, sized at rest |
+| `ReservedSlot` | A held placeholder: an `id` and an optional `note`. Has no page, no route and no sitemap entry |
 | `SkillGroup` / `Skill` | A toolkit category; a `Skill` may carry the `slug` of the project that proves it |
 | `ExperienceEntry` | One timeline row |
 | `Education`, `Certification` | Timeline footnotes |
@@ -406,6 +434,54 @@ are never swapped. Dark only — there is no light theme and no toggle.
 | `.text-ghost` / `.fill-ghost` | The closing word, set just above the background |
 | `.wipe-in` | Hero phrase reveal via `clip-path` |
 | `.draw` | Diagram stroke animation via `stroke-dashoffset` |
+
+---
+
+<div align="center"><img alt="Brand" src="https://img.shields.io/badge/Brand-8B5CF6?style=for-the-badge" /></div>
+
+## Brand
+
+The identity is **Z@in** — a visual brand, not a change of name. Everything that names a
+person still says Zain Ali.
+
+### The mark
+
+`ZainMark` draws three things on one stroke system:
+
+| Part | What it is |
+|:---|:---|
+| The ring | An `@` enclosure, open 56° at three o'clock. Drawn as a single arc, so the aperture is structural rather than something painted over |
+| The Z | Geometric, fitted inside the counter — the position a real `@` gives its `a`. That substitution is the whole conceit: Z where the a goes, so the mark reads Z@ |
+| The tittle | The `i`, reduced to its dot, seated on the ring's own radius in the mouth of the aperture. The only brass in the mark |
+
+An earlier draft put the dot outside the ring and left the aperture at 90°. It read as
+`C Z ·` — three loose objects. Closing the gap and seating the dot on the radius is what
+makes it one mark.
+
+### Variants
+
+| Use | Component | Notes |
+|:---|:---|:---|
+| Header | `ZainMark` | The mark alone, 28 px |
+| Footer | `ZainMark` | The mark alone, 16 px, beside the copyright line |
+| Favicon | `src/app/icon.svg` | Mark knocked out of a dark rounded tile, heavier stroke. Standalone SVG with literal hex, because a favicon renders without a stylesheet |
+| Social cards | `mark-data-uri.ts` | The same paths, base64. Satori renders only a narrow subset of SVG as elements, so `next/og` takes an `<img>` |
+
+**Checked at 16, 24, 32, 48, 120 and 240 px**, on the page ground, on a favicon tile and
+knocked out on light. At 16 px the interior counter closes up, as any mark with one does;
+what survives at that size is the round silhouette and the brass point, which is enough in
+a tab strip. The tile is there for exactly that reason.
+
+**The mark takes `currentColor`**, so it inverts correctly anywhere, and only the tittle is
+hard-coded to `--color-accent`.
+
+**There is no wordmark.** The mark already carries the Z, the `@` and the `i`'s tittle, so
+setting `Z@in` beside it printed the name twice — it was tried, and it read as a badge with
+a label stuck to it rather than as one identity. The mark stands alone everywhere.
+
+**Accessibility.** The mark is `role="presentation"` unless given a `title`, and the header
+link carries `aria-label="Zain Ali — home"`, so the brand has a spoken name even though no
+text is set.
 
 ---
 
@@ -573,6 +649,7 @@ Every route is prerendered. `○` is static content; `●` is static HTML from
 | `/projects` | ○ | The full index, grouped by discipline | `app/projects/page.tsx` |
 | `/projects/multi-turn-chatbot` | ● | Case study | `app/projects/[slug]/page.tsx` |
 | `/projects/omnifood` | ● | Case study | `app/projects/[slug]/page.tsx` |
+| `/icon.svg` | ○ | Favicon | `app/icon.svg` |
 | `/opengraph-image` | ○ | 1200×630 PNG social card | `app/opengraph-image.tsx` |
 | `/projects/<slug>/opengraph-image` | ● | Per-case-study social card | `app/projects/[slug]/opengraph-image.tsx` |
 | `/sitemap.xml` | ○ | Homepage, index and every project | `app/sitemap.ts` |
@@ -655,6 +732,10 @@ A compact summary for agents working on this repository.
 strict, Tailwind v4 CSS-first tokens, all copy in typed content modules, hand-authored SVG
 covers and figures, two client components, no database, no environment variables, no tests.
 
+**Brand.** The identity is Z@in, carried by a single mark — no wordmark — used in the
+header, the footer, the favicon and the social cards from one set of paths. It is a visual
+brand only: the person is still Zain Ali everywhere a name appears.
+
 **Shape.** A chaptered homepage plus a two-level project structure — a gallery of featured
 projects on `/`, a full index at `/projects`, and one statically generated case study per
 project at `/projects/<slug>`. Projects are registered in `src/content/projects/index.ts`;
@@ -673,12 +754,17 @@ routes, sitemap entries, OG cards and numbering all derive from that array.
   "chapters": ["opening", "engineering", "journey", "toolkit", "contact"],
   "projects": { "registry": "src/content/projects/index.ts", "one_file_each": "src/content/projects/<slug>.ts", "route": "/projects/[slug]", "index_route": "/projects", "dynamic_params": false, "count_is_not_fixed": true },
   "visuals": { "covers": ["image", "art"], "figures": ["chatbot-architecture", "omnifood-stylesheet"], "cover_may_be_a_figure": false, "figures_on_homepage": false },
+  "reserved_slots": { "type": "ReservedSlot", "array": "reserved", "has_route": false, "has_sitemap_entry": false, "is_a_project": false },
+  "brand": { "mark": "src/components/brand/ZainMark.tsx", "wordmark": null, "favicon": "src/app/icon.svg", "og": "src/components/brand/mark-data-uri.ts", "name_unchanged": "Zain Ali" },
   "dependencies": { "runtime": 6, "animation_library": null, "image_component": null, "image_assets": 2 },
   "budget": { "first_load_js_kb": 140, "current_kb": 116 },
   "env": [],
   "tests": null
 }
 ```
+
+**Adding a project?** Follow [AI Agent Instructions](#ai-agent-instructions). It is written
+to be used without this conversation.
 
 **Commands**
 
@@ -730,6 +816,230 @@ npm run build                # stop `npm run dev` first
 - Every new motion must be gated behind `prefers-reduced-motion`.
 - Chapter identifiers live in `src/lib/nav.ts` only; the navbar, rail and footer all read them.
 - Stop the dev server before `npm run build`.
+
+---
+
+<div align="center"><img alt="AI Agent Instructions" src="https://img.shields.io/badge/AI_Agent_Instructions-BF8700?style=for-the-badge" /></div>
+
+## AI Agent Instructions
+
+### How to add a new portfolio project
+
+This procedure is written to be followed without the conversation that produced it. Read
+[Project Architecture](#project-architecture), [Content Model](#content-model) and
+[Diagrams](#diagrams) first; this section assumes them.
+
+---
+
+#### Step 1 — Inspect the project
+
+**Before writing anything**, establish what is actually true.
+
+- Read the project's repository. Clone it if it is remote. Do not work from a CV, a résumé,
+  a job description or a previous description of the project — those are claims, not source.
+- Identify the real stack: read `package.json`, the lockfile, the config files and the
+  imports. A dependency being installed is not evidence it is used.
+- Understand the architecture by reading the entry points, the route handlers, the data
+  layer and the migrations. Count things that are countable — tables, policies, migrations,
+  breakpoints — rather than estimating them.
+- Find what can be captured: is there a live deployment? Does it load? Does it require a
+  login? Check it, do not assume it.
+- Collect the GitHub URL and the live URL, and **open the live URL**. A paused or 404 link
+  must not ship.
+
+**Never invent missing information.** If a field cannot be filled from evidence, leave it
+out and ask. An absent `constraint` renders nothing; a fabricated one is a lie the owner of
+this portfolio will be asked to defend in an interview.
+
+If what you find contradicts what the site currently says, **say so and correct it**. This
+has already happened more than once — see the Diagrams section.
+
+---
+
+#### Step 2 — Add the project content
+
+Create **one file**, `src/content/projects/<slug>.ts`, exporting one typed `Project`.
+
+```ts
+import type { Project } from "../types";
+
+export const myProject: Project = {
+  // ── identity ────────────────────────────────────────────────────────
+  slug: "my-project",            // URL segment, and the namespace for SVG ids
+  title: "My Project",
+  discipline: "Backend engineering",   // what kind of work; groups the index
+  category: "Client build · Acme",     // what kind of project
+  year: "2026",
+  role: "What you personally did — never \"I built the whole thing\"",
+
+  // ── the argument ────────────────────────────────────────────────────
+  pain: "The one-line problem, in plain English.",   // REQUIRED, never empty
+  constraint: "What made it hard and shaped everything after.",      // optional
+  description: "What it is, in about two sentences.",
+  approach: [                                                        // optional
+    "How it works. Every bullet traceable to real source in the repository.",
+  ],
+  defend: "The decision worth arguing for in a code review.",        // optional
+  unsolved: "What was not solved. Renders at the same weight as defend.",
+
+  // ── visuals (see Step 3) ────────────────────────────────────────────
+  cover: {                                                           // REQUIRED
+    kind: "image",
+    frame: "browser",
+    image: {
+      src: "/projects/my-project/cover.webp",
+      alt: "What the screenshot shows, described for someone who cannot see it.",
+      width: 754,
+      height: 471,
+    },
+  },
+  diagram: "my-project-architecture",   // optional, a FigureKind
+  figureLabel: "Architecture",          // optional, defaults to "Architecture"
+  illustrations: [],                    // optional, further FigureKinds
+  screenshots: [                                                     // optional
+    {
+      src: "/projects/my-project/phone.webp",
+      alt: "...",
+      width: 390,
+      height: 760,
+      caption: "Optional line printed under the image.",
+    },
+  ],
+
+  // ── placement and links ─────────────────────────────────────────────
+  tags: ["TypeScript", "PostgreSQL"],   // card shows the first four
+  featured: true,                       // lifts it into the homepage gallery
+  live: "https://example.com",          // omit if it does not load
+  github: "https://github.com/owner/repo",
+};
+```
+
+Then register it in `src/content/projects/index.ts` — **the only other file you touch**:
+
+```ts
+import { myProject } from "./my-project";
+
+export const projects: readonly Project[] = [myProject, multiTurnChatbot, omnifood];
+```
+
+Newest first. The route, the static params, the sitemap entry, the OG card, the index row,
+the prev/next links and the printed numbering all derive from this array.
+
+If the project replaces a reserved slot, delete that slot from `reserved` in the same file.
+
+**Do not** create a second content file, a JSON sidecar, or a constant in a component.
+There is one source of truth and it is `src/content/`.
+
+---
+
+#### Step 3 — Create the project's visuals
+
+Covers and figures are **different assets for different jobs**. See
+[Diagrams](#diagrams) for the rule and the reasoning.
+
+**The cover** is what the gallery shows. It must be independent of any diagram.
+
+| Situation | Do this |
+|:---|:---|
+| The project has a live deployment that loads | Capture it. `cover.kind: "image"`, `frame: "browser"`. Save to `public/projects/<slug>/cover.webp`, record real `width`/`height` |
+| There is nothing to capture | Draw original artwork. Add a variant to `CoverArtKind`, a component in `src/components/covers/`, and register it in the `artwork` map in `ProjectCover.tsx` |
+
+Cover art depicts **the product** — the one screen or moment that says what the thing is.
+It carries the product's own colours, not this site's tokens. Every label in it must be
+real: read enum values, constraints, ports and model names out of the source.
+
+**Never** fabricate a screenshot, mock a UI the project does not have, or crop, resize or
+recolour an architecture diagram into a thumbnail.
+
+**Figures** are case-study only. Add a variant to `FigureKind`, a component in
+`src/components/diagrams/`, and register it in the `figures` map in `CaseStudy.tsx`.
+
+- Draw only what the source shows. Count the countable things.
+- Tall, narrow `viewBox`, boxes full width in a single column. Two columns halves the height
+  and renders long technical labels at about eight pixels on a phone.
+- `role="img"` with an `aria-label` describing the whole system in prose.
+- Do not force every project into the same figure. A project with no request path does not
+  get boxes and arrows — give it the figure its work actually has, and rename the section
+  with `figureLabel`.
+- **If you cannot draw it accurately, do not draw it.** Ask instead.
+
+---
+
+#### Step 4 — The case study
+
+**There is nothing to build.** `/projects/[slug]` is a single dynamic route backed by the
+shared `CaseStudy` component, which assembles its sections from the fields the project
+actually has: a project with no `diagram` gets no architecture section, and the printed
+letters stay contiguous either way.
+
+Do not create a page file per project, and do not copy `CaseStudy.tsx` to customise one
+project. If a project needs a section the component does not have, add it to the component
+behind an optional field so every project can use it.
+
+---
+
+#### Step 5 — Verify
+
+Run all three. Do not report success without having run them.
+
+```bash
+npm run type-check
+npm run lint
+npm run build
+```
+
+There is no test suite. The build is the test: it prerenders every route, so a broken
+reference fails it.
+
+Then check, against the built output rather than from memory:
+
+- [ ] The project appears in the gallery if `featured`, and in `/projects` either way.
+- [ ] Its cover renders, and is **not** a diagram.
+- [ ] `/projects/<slug>` builds as a prerendered route and the page reads correctly.
+- [ ] Its figure appears on the case study and **nowhere on the homepage**.
+- [ ] `live` and `github` both resolve. Open them.
+- [ ] The sitemap gained the new URL; no reserved slot gained one.
+- [ ] Layout holds at 1280 px and at 390 px, with no horizontal overflow.
+- [ ] Keyboard focus reaches the card and the links, with a visible ring.
+- [ ] No console errors.
+- [ ] No project count appears anywhere in the UI.
+- [ ] Existing projects are untouched — diff them.
+- [ ] First Load JS is still under the 140 kB budget.
+
+---
+
+#### Step 6 — Report
+
+State plainly:
+
+1. **Files modified or created** — every one.
+2. **Project information added**, and the source each non-obvious claim came from.
+3. **Assets created** — covers, screenshots, figures, and where they live.
+4. **Routes created.**
+5. **Commands run and their real results.** If something failed, say so and show the output.
+6. **What is still missing** and what you need from the owner to fill it.
+
+---
+
+### Permanent rules
+
+These hold for any agent working in this repository, on any task.
+
+1. **Inspect the content model before adding anything.** Read `src/content/types.ts` first.
+2. **Never hardcode a project count**, in logic or in copy. Derive it, or do not print it.
+3. **Never overwrite or quietly edit an existing project.**
+4. **Never fabricate a technical capability**, a metric, a dependency or an integration.
+5. **Never reuse an architecture diagram as a cover**, cropped, resized or recoloured.
+6. **Never create a fake screenshot** or mock a UI the project does not have.
+7. **Keep content centralized.** No user-visible string hardcoded in a component.
+8. **Reuse the existing components.** Extend them behind optional fields rather than forking.
+9. **Preserve SEO and accessibility** — metadata, canonicals, JSON-LD, landmarks, heading
+   order, focus rings, `aria-label`s, `prefers-reduced-motion`.
+10. **Do not install dependencies without approval.** The runtime list is six packages and
+    that is deliberate.
+11. **Do not delete an asset** without having verified its replacement renders.
+12. **Ask when information is missing.** A question costs a message; an invented claim costs
+    the owner an interview.
 
 ---
 
