@@ -1,69 +1,104 @@
 /**
  * Request path through the Multi-Turn AI Chatbot.
  *
- * Drawn from what tecnodeveloper/mtChatbot actually contains — the provider
- * adapter, the chat and topic route handlers, the stale-session finaliser and
- * thirteen Supabase migrations under row-level security. Nothing here is
- * inferred from the CV.
+ * Every box is a thing that exists in tecnodeveloper/mtChatbot, and the
+ * figures were counted rather than remembered (re-verified 2026-12-02):
  *
- * Laid out vertically on a narrow viewBox so it sits in the narrative sidebar
- * on desktop and still renders legible type at 375px, where a wide diagram
- * would shrink its labels to nothing.
+ *   proxy.ts                  Supabase SSR client, runs on every request
+ *   app/api/*                 the four route groups named below
+ *   app/api/chat/route.ts     streamText, with the provider chosen per request
+ *   lib/ai-providers.ts       Gemini and Ollama, and nothing else
+ *   supabase/migrations/      12 files, 10 tables, 21 CREATE POLICY statements
+ *   20261202…_feedback…sql    the CHECK constraints the gate enforces
+ *
+ * The decision the drawing exists to make visible is the inference band: the
+ * local model is not a second code path, it is the same OpenAI-compatible
+ * client pointed at a different base URL. That is why switching providers is
+ * a field on the request.
+ *
+ * Laid out on a tall, narrow viewBox with every box full width. A two-column
+ * arrangement halves the height but renders `127.0.0.1:11434/v1` at about
+ * eight pixels on a phone, and an architecture nobody can read is decoration.
  */
 
-const BOX = {
-	w: 300,
-	x: 60,
-	rx: 8,
-} as const;
+const W = 360;
+const H = 756;
 
-function Node({
+/** Left edge of every box; boxes run the full content width. */
+const X = 0;
+const BOX_W = W;
+const SPINE = W / 2;
+
+function Band({ y, label }: { y: number; label: string }) {
+	return (
+		<g>
+			<text
+				x={X}
+				y={y}
+				fill="var(--color-accent)"
+				fontSize="9.5"
+				fontFamily="var(--font-mono)"
+				letterSpacing="1.8"
+			>
+				{label}
+			</text>
+			<line
+				x1={X}
+				y1={y + 8}
+				x2={W}
+				y2={y + 8}
+				stroke="var(--color-accent-dim)"
+				strokeWidth="1"
+			/>
+		</g>
+	);
+}
+
+function Box({
 	y,
+	h,
 	title,
 	sub,
 	accent = false,
-	w = BOX.w,
-	x = BOX.x,
-	h = 54,
 }: {
 	y: number;
-	title: string;
+	h: number;
+	title?: string;
 	sub?: string;
 	accent?: boolean;
-	w?: number;
-	x?: number;
-	h?: number;
 }) {
 	return (
 		<g>
 			<rect
-				x={x}
+				x={X}
 				y={y}
-				width={w}
+				width={BOX_W}
 				height={h}
-				rx={BOX.rx}
+				rx={8}
 				fill="var(--color-surface-raised)"
 				stroke={accent ? "var(--color-accent)" : "var(--color-border-hover)"}
 				strokeWidth={accent ? 1.5 : 1}
 			/>
-			<text
-				x={x + w / 2}
-				y={sub ? y + 22 : y + h / 2 + 5}
-				textAnchor="middle"
-				fill="var(--color-fg)"
-				fontSize="14"
-				fontFamily="var(--font-sans)"
-				fontWeight="500"
-			>
-				{title}
-			</text>
+			{title && (
+				<text
+					x={SPINE}
+					y={sub ? y + 23 : y + h / 2 + 5}
+					textAnchor="middle"
+					fill={accent ? "var(--color-accent-soft)" : "var(--color-fg)"}
+					fontSize="13"
+					fontFamily="var(--font-sans)"
+					fontWeight="500"
+				>
+					{title}
+				</text>
+			)}
 			{sub && (
 				<text
-					x={x + w / 2}
+					x={SPINE}
 					y={y + 40}
 					textAnchor="middle"
 					fill="var(--color-subtle)"
-					fontSize="11.5"
+					fontSize="11"
 					fontFamily="var(--font-mono)"
 				>
 					{sub}
@@ -73,35 +108,25 @@ function Node({
 	);
 }
 
-function Arrow({
-	from,
-	to,
-	label,
-	x = 210,
-}: {
-	from: number;
-	to: number;
-	label?: string;
-	x?: number;
-}) {
+function Arrow({ from, to, label }: { from: number; to: number; label?: string }) {
 	return (
 		<g>
 			<line
 				className="draw"
-				x1={x}
+				x1={SPINE}
 				y1={from}
-				x2={x}
+				x2={SPINE}
 				y2={to}
 				stroke="var(--color-border-hover)"
 				strokeWidth="1.5"
-				markerEnd="url(#arrowhead)"
+				markerEnd="url(#mt-arrow)"
 			/>
 			{label && (
 				<text
-					x={x + 10}
+					x={SPINE + 9}
 					y={(from + to) / 2 + 4}
 					fill="var(--color-subtle)"
-					fontSize="10.5"
+					fontSize="10"
 					fontFamily="var(--font-mono)"
 				>
 					{label}
@@ -111,18 +136,48 @@ function Arrow({
 	);
 }
 
+/** One mono line inside a box. */
+function Mono({
+	x,
+	y,
+	children,
+	anchor = "middle",
+	fill = "var(--color-muted)",
+	size = 11,
+}: {
+	x: number;
+	y: number;
+	children: string;
+	anchor?: "start" | "middle" | "end";
+	fill?: string;
+	size?: number;
+}) {
+	return (
+		<text
+			x={x}
+			y={y}
+			textAnchor={anchor}
+			fill={fill}
+			fontSize={size}
+			fontFamily="var(--font-mono)"
+		>
+			{children}
+		</text>
+	);
+}
+
 export function ChatbotArchitecture() {
 	return (
 		<figure className="not-prose">
 			<svg
-				viewBox="0 0 420 690"
+				viewBox={`0 0 ${W} ${H}`}
 				className="h-auto w-full"
 				role="img"
-				aria-label="Request path: the chat interface posts to a route handler, which resolves either Gemini in the cloud or a local Ollama model through one provider adapter. The streamed reply is held at a mandatory rating gate before the turn is written to Postgres under row-level security, where the analytics module reads it."
+				aria-label="Request path in six layers. Browser: the chat interface and the analytics dashboard, Next.js 16 App Router with Recharts. Edge: proxy.ts runs the Supabase SSR client on every request and refreshes the session cookies. Route handlers: /api/chat, /api/chat/topic, /api/analytics and /api/auth. Inference: the Vercel AI SDK's streamText resolves one of two adapters — @ai-sdk/google for Gemini 1.5 Flash in the cloud, or @ai-sdk/openai pointed at Ollama's OpenAI-compatible endpoint on 127.0.0.1 port 11434 for a local Llama 3, which is why switching providers is a field on the request rather than a second code path. Evaluation gate: the reply cannot be committed until a human submits correctness, length and a one-to-four rating, and a session carrying requires_feedback will not finalise. Data: Supabase Postgres, ten tables built by twelve migrations under twenty-one row-level security policies."
 			>
 				<defs>
 					<marker
-						id="arrowhead"
+						id="mt-arrow"
 						markerWidth="7"
 						markerHeight="7"
 						refX="6"
@@ -133,70 +188,149 @@ export function ChatbotArchitecture() {
 					</marker>
 				</defs>
 
-				<Node y={8} title="Chat interface" sub="Next.js · App Router" />
-				<Arrow from={62} to={92} label="POST /api/chat" />
+				<Band y={10} label="BROWSER" />
+				<Box
+					y={26}
+					h={46}
+					title="Chat interface · Analytics"
+					sub="Next.js 16 · App Router · Recharts"
+				/>
+				<Arrow from={72} to={94} />
 
-				<Node y={100} title="Route handler" sub="auth · validation" />
-				<Arrow from={154} to={184} />
+				<Band y={110} label="EDGE" />
+				<Box
+					y={126}
+					h={46}
+					title="proxy.ts"
+					sub="Supabase session, every request"
+				/>
+				<Arrow from={172} to={194} />
 
-				<Node y={192} title="Provider adapter" sub="one interface" accent />
-				<Arrow from={246} to={282} x={135} />
-				<Arrow from={246} to={282} x={285} />
+				<Band y={210} label="ROUTE HANDLERS" />
+				<rect
+					x={X}
+					y={226}
+					width={BOX_W}
+					height={56}
+					rx={8}
+					fill="var(--color-surface-raised)"
+					stroke="var(--color-border-hover)"
+					strokeWidth="1"
+				/>
+				<Mono x={94} y={249} anchor="middle">
+					/api/chat
+				</Mono>
+				<Mono x={252} y={249} anchor="middle">
+					/api/chat/topic
+				</Mono>
+				<Mono x={94} y={269} anchor="middle">
+					/api/analytics
+				</Mono>
+				<Mono x={252} y={269} anchor="middle">
+					/api/auth
+				</Mono>
+				<Arrow from={282} to={304} label="POST" />
 
-				<Node y={290} title="Gemini" sub="cloud" x={60} w={140} h={48} />
-				<Node y={290} title="Ollama" sub="local" x={220} w={140} h={48} />
+				<Band y={320} label="INFERENCE" />
+				<Box y={336} h={40} title="Vercel AI SDK — streamText" accent />
+				<Arrow from={376} to={394} />
+
+				{/* One client, two base URLs. The whole point of the band. */}
+				<rect
+					x={X}
+					y={394}
+					width={BOX_W}
+					height={88}
+					rx={8}
+					fill="var(--color-surface-raised)"
+					stroke="var(--color-border-hover)"
+					strokeWidth="1"
+				/>
+				<Mono x={14} y={414} anchor="start" fill="var(--color-accent)" size={10.5}>
+					@ai-sdk/google
+				</Mono>
+				<text
+					x={W - 14}
+					y={414}
+					textAnchor="end"
+					fill="var(--color-fg)"
+					fontSize="11.5"
+					fontFamily="var(--font-sans)"
+				>
+					Gemini 1.5 Flash · cloud
+				</text>
 
 				<line
-					className="draw"
-					x1={130}
-					y1={338}
-					x2={130}
-					y2={360}
-					stroke="var(--color-border-hover)"
-					strokeWidth="1.5"
+					x1={14}
+					y1={428}
+					x2={W - 14}
+					y2={428}
+					stroke="var(--color-border)"
+					strokeWidth="1"
 				/>
-				<line
-					className="draw"
-					x1={290}
-					y1={338}
-					x2={290}
-					y2={360}
-					stroke="var(--color-border-hover)"
-					strokeWidth="1.5"
-				/>
-				<line
-					className="draw"
-					x1={130}
-					y1={360}
-					x2={290}
-					y2={360}
-					stroke="var(--color-border-hover)"
-					strokeWidth="1.5"
-				/>
-				<Arrow from={360} to={392} label="streamed reply" />
 
-				<Node
-					y={400}
-					title="Rating gate"
-					sub="correctness · length · quality"
-					accent
+				<Mono x={14} y={448} anchor="start" fill="var(--color-accent)" size={10.5}>
+					@ai-sdk/openai
+				</Mono>
+				<text
+					x={W - 14}
+					y={448}
+					textAnchor="end"
+					fill="var(--color-fg)"
+					fontSize="11.5"
+					fontFamily="var(--font-sans)"
+				>
+					Ollama · Llama 3 · local
+				</text>
+				<Mono x={W - 14} y={468} anchor="end" fill="var(--color-subtle)" size={10}>
+					127.0.0.1:11434/v1 — OpenAI-compatible
+				</Mono>
+
+				<Arrow from={482} to={504} label="streamed" />
+
+				<Band y={520} label="EVALUATION GATE" />
+				{/* Drawn out rather than passed to <Box>: this one carries a title
+				    and two lines, and Box centres a title that has no sub. */}
+				<rect
+					x={X}
+					y={536}
+					width={BOX_W}
+					height={80}
+					rx={8}
+					fill="var(--color-surface-raised)"
+					stroke="var(--color-accent)"
+					strokeWidth="1.5"
 				/>
 				<text
-					x={210}
-					y={474}
+					x={SPINE}
+					y={560}
 					textAnchor="middle"
-					fill="var(--color-accent)"
-					fontSize="10.5"
-					fontFamily="var(--font-mono)"
+					fill="var(--color-accent-soft)"
+					fontSize="13"
+					fontFamily="var(--font-sans)"
+					fontWeight="500"
 				>
-					session blocked until submitted
+					A human rates the reply
 				</text>
-				<Arrow from={482} to={508} />
+				<Mono x={SPINE} y={582} fill="var(--color-muted)" size={10.5}>
+					correct · partial · incorrect
+				</Mono>
+				<Mono x={SPINE} y={600} fill="var(--color-muted)" size={10.5}>
+					short · to the point · lengthy — rating 1–4
+				</Mono>
+				<Mono x={SPINE} y={634} fill="var(--color-accent)" size={10}>
+					requires_feedback — the session will not finalise
+				</Mono>
 
-				<Node y={516} title="Postgres" sub="row-level security" />
-				<Arrow from={570} to={600} label="aggregates" />
+				<Arrow from={644} to={666} />
 
-				<Node y={608} title="Analytics" sub="per user · per domain" />
+				<Band y={682} label="DATA" />
+				<Box
+					y={698}
+					h={50}
+					title="Supabase Postgres"
+					sub="10 tables · 12 migrations · 21 RLS policies"
+				/>
 			</svg>
 		</figure>
 	);
